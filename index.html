@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ContractHub – Follow Up Entidades Públicas</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div>
+    <h1>📋 ContractHub</h1>
+    <p>Follow Up – Entidades Públicas</p>
+  </div>
+  <div class="topbar-btns">
+    <button class="btn btn-white" onclick="openImport()">📥 Importar CSV</button>
+    <button class="btn btn-green" onclick="exportExcel()">📤 Exportar Excel</button>
+    <button class="btn btn-orange" onclick="openModal()">➕ Nova Entidade</button>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="sc"><div class="n" id="stat-total">0</div><div class="l">Total Entidades</div></div>
+  <div class="sc"><div class="n" id="stat-reuniao" style="color:#27ae60">0</div><div class="l">Com Reunião</div></div>
+  <div class="sc"><div class="n" id="stat-email" style="color:#0057b8">0</div><div class="l">Email Enviado</div></div>
+  <div class="sc"><div class="n" id="stat-pendente" style="color:#e67e00">0</div><div class="l">Pendentes</div></div>
+  <div class="sc"><div class="n" id="stat-concluido" style="color:#c0392b">0</div><div class="l">Concluídos</div></div>
+</div>
+
+<!-- TOOLBAR -->
+<div class="toolbar">
+  <input type="text" class="search" id="searchInput" placeholder="🔍 Pesquisar entidade, contacto, estado..." oninput="renderTable()">
+  <select id="filterStatus" onchange="renderTable()">
+    <option value="">Todos os estados</option>
+    <option value="Em Curso">Em Curso</option>
+    <option value="Reunião Agendada">Reunião Agendada</option>
+    <option value="Reunião Realizada">Reunião Realizada</option>
+    <option value="Proposta Enviada">Proposta Enviada</option>
+    <option value="Concluído">Concluído</option>
+    <option value="Sem Resposta">Sem Resposta</option>
+    <option value="Pendente">Pendente</option>
+  </select>
+  <select id="filterContacto" onchange="renderTable()">
+    <option value="">Todos os contactos Softinsa</option>
+    <option value="Nuno Andrade">Nuno Andrade</option>
+    <option value="Henrique Mourisca">Henrique Mourisca</option>
+    <option value="Adriana Gama">Adriana Gama</option>
+    <option value="Nuno Oliveira">Nuno Oliveira</option>
+    <option value="João Madeira">João Madeira</option>
+  </select>
+  <button class="btn btn-red btn-sm" onclick="clearAll()" title="Limpar todos os dados">🗑️ Limpar</button>
+</div>
+
+<!-- TABLE -->
+<div class="tw">
+  <table id="mainTable">
+    <thead>
+      <tr>
+        <th onclick="sortBy('entidade')">Entidade <span class="si">↕</span></th>
+        <th onclick="sortBy('presencas')">Presenças</th>
+        <th onclick="sortBy('dataReuniao')">Data Reunião <span class="si">↕</span></th>
+        <th onclick="sortBy('apresentacoes')">Apresentações</th>
+        <th onclick="sortBy('contactoEntidade')">Contacto Entidade</th>
+        <th onclick="sortBy('contactoSoftinsa')">Contacto Softinsa <span class="si">↕</span></th>
+        <th onclick="sortBy('emailsEnviados')">Emails Enviados</th>
+        <th onclick="sortBy('estado')">Estado <span class="si">↕</span></th>
+        <th onclick="sortBy('emQuePontoEsta')">Em que ponto está</th>
+        <th>Ações</th>
+      </tr>
+    </thead>
+    <tbody id="tableBody">
+      <tr><td colspan="10" class="no-data">Nenhuma entidade registada. Importe um CSV ou adicione uma nova entidade.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- MODAL ADICIONAR/EDITAR -->
+<div class="overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-hdr">
+      <h2 id="modalTitle">➕ Nova Entidade</h2>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="editId">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Entidade *</label>
+          <input type="text" id="f-entidade" placeholder="Ex: CM Viseu">
+        </div>
+        <div class="form-group">
+          <label>Data da Reunião</label>
+          <input type="date" id="f-dataReuniao">
+        </div>
+      </div>
+      <div class="form-row full">
+        <div class="form-group">
+          <label>Presenças</label>
+          <textarea id="f-presencas" placeholder="Ex: João Madeira, Nuno Andrade"></textarea>
+        </div>
+      </div>
+      <div class="form-row full">
+        <div class="form-group">
+          <label>Apresentações</label>
+          <textarea id="f-apresentacoes" placeholder="Ex: ContractHub, Literacia Digital"></textarea>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Contacto Entidade</label>
+          <input type="text" id="f-contactoEntidade" placeholder="Nome / email / telefone">
+        </div>
+        <div class="form-group">
+          <label>Contacto Softinsa</label>
+          <select id="f-contactoSoftinsa">
+            <option value="">-- Selecionar --</option>
+            <option>Nuno Andrade</option>
+            <option>Henrique Mourisca</option>
+            <option>Adriana Gama</option>
+            <option>Nuno Oliveira</option>
+            <option>João Madeira</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Emails Enviados</label>
+          <input type="text" id="f-emailsEnviados" placeholder="Ex: Sim / 2 emails">
+        </div>
+        <div class="form-group">
+          <label>Estado</label>
+          <select id="f-estado">
+            <option value="">-- Selecionar --</option>
+            <option>Em Curso</option>
+            <option>Reunião Agendada</option>
+            <option>Reunião Realizada</option>
+            <option>Proposta Enviada</option>
+            <option>Concluído</option>
+            <option>Sem Resposta</option>
+            <option>Pendente</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row full">
+        <div class="form-group">
+          <label>Em que ponto está</label>
+          <textarea id="f-emQuePontoEsta" placeholder="Descreva o ponto de situação..."></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-grey" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-blue" onclick="saveEntry()">💾 Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL IMPORTAR CSV -->
+<div class="overlay" id="importOverlay">
+  <div class="modal">
+    <div class="modal-hdr">
+      <h2>📥 Importar CSV</h2>
+      <button class="modal-close" onclick="closeImport()">×</button>
+    </div>
+    <div class="modal-body">
+      <p style="margin-bottom:14px;color:#5a6a7a;font-size:13px;">
+        O ficheiro CSV deve ter as colunas: <strong>Entidade, Presenças, Data Reunião, Apresentações, Contacto Entidade, Contacto Softinsa, Emails Enviados, Estado, Em que ponto está</strong>
+      </p>
+      <div class="import-area" onclick="document.getElementById('csvInput').click()">
+        <div class="icon">📂</div>
+        <p>Clique para selecionar o ficheiro CSV</p>
+        <div class="sub">ou arraste e largue aqui</div>
+      </div>
+      <input type="file" id="csvInput" accept=".csv" style="display:none" onchange="handleCSV(event)">
+      <div id="importPreview" style="margin-top:14px;"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-grey" onclick="closeImport()">Cancelar</button>
+      <button class="btn btn-green" id="btnConfirmImport" style="display:none" onclick="confirmImport()">✅ Confirmar Importação</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
